@@ -1,7 +1,6 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { App, WindowInstance, AppId } from "@/app/page";
 import { cn } from "@/lib/utils";
 import { 
   Monitor, 
@@ -27,26 +26,17 @@ import {
   Volume2,
   Star
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useWindowManagerContext } from "@/context/DesktopContext";
+import type { AppId, App, WindowInstance } from "@/hooks/use-window-manager";
 
-type DockProps = {
-  apps: App[];
-  windows: WindowInstance[];
-  openWindow: (appId: AppId) => void;
-  onDockIconClick: (windowId: string) => void;
-  toggleGallery: () => void;
-};
 
-type MenuItem = {
-  icon: React.ComponentType<any>;
-  label: string;
-  description?: string;
-  action: () => void;
-  category: string;
-  isFeatured?: boolean;
-};
-
-export function Dock({ apps, windows, openWindow, onDockIconClick, toggleGallery }: DockProps) {
+export const Dock = React.memo(() => {
+  const { windows, apps, openWindow, bringToFront, toggleMinimize, isGalleryOpen, toggleGallery } = useWindowManagerContext();
+  const [hoveredApp, setHoveredApp] = React.useState<string | null>(null);
+  const [dockWidth, setDockWidth] = React.useState(0);
+  const dockRef = React.useRef<HTMLDivElement>(null);
+  
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("favorites");
   const [searchQuery, setSearchQuery] = useState("");
@@ -95,7 +85,7 @@ export function Dock({ apps, windows, openWindow, onDockIconClick, toggleGallery
         icon: FileText, 
         label: "Files", 
         description: "File manager",
-        action: () => openWindow('files'), 
+        action: () => openWindow('home'), 
         category: "favorites",
         isFeatured: true
       },
@@ -111,15 +101,15 @@ export function Dock({ apps, windows, openWindow, onDockIconClick, toggleGallery
         icon: Laptop, 
         label: "System Monitor", 
         description: "Resource usage",
-        action: () => openWindow('system-monitor'), 
+        action: () => openWindow('settings'), // Assuming settings for now
         category: "favorites",
         isFeatured: true
       },
     ],
     applications: [
-      { icon: Camera, label: "Camera", action: () => openWindow('camera'), category: "applications" },
+      { icon: Camera, label: "Camera", action: () => openWindow('browser'), category: "applications" }, // Placeholder action
       { icon: Music, label: "Music", action: () => openWindow('music'), category: "applications" },
-      { icon: Video, label: "Video", action: () => openWindow('video'), category: "applications" },
+      { icon: Video, label: "Video", action: () => openWindow('browser'), category: "applications" }, // Placeholder action
     ],
     system: [
       { icon: Shield, label: "Security", action: () => console.log("Security"), category: "system" },
@@ -412,15 +402,15 @@ export function Dock({ apps, windows, openWindow, onDockIconClick, toggleGallery
           <div className="w-px h-6 bg-white/10 mx-1" />
 
           {/* App Icons */}
-          {apps.map(app => {
-            const openInstances = windows.filter(w => w.appId === app.id);
+          {apps.map((app) => {
+            const openInstances = windows.filter((w) => w.appId === app.id);
             const isAppOpen = openInstances.length > 0;
-            const isMinimized = isAppOpen && openInstances.every(w => w.isMinimized);
+            const isMinimized = isAppOpen && openInstances.every((w) => w.isMinimized);
 
             const handleClick = () => {
               if (isAppOpen) {
-                const activeWindow = openInstances.find(w => !w.isMinimized) || openInstances[0];
-                onDockIconClick(activeWindow.id);
+                const activeWindow = openInstances.find((w) => !w.isMinimized) || openInstances[0];
+                bringToFront(activeWindow.id);
               } else {
                 openWindow(app.id);
               }
@@ -499,4 +489,4 @@ export function Dock({ apps, windows, openWindow, onDockIconClick, toggleGallery
       </div>
     </>
   );
-}
+});

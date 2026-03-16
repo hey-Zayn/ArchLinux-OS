@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { fileSystem, getPath } from '@/lib/file-system';
+import { initialFileSystem as fileSystem, getPath } from '@/lib/file-system';
 
 type CommandOutput = string;
 
@@ -98,6 +98,84 @@ export const useCommandHandler = () => {
       
       case 'pwd':
         return `/${cwd.join('/')}`;
+
+      case 'about':
+        return `
+\x1b[1;38;2;138;173;244m┌─────────────────────────────────────────────────────────┐\x1b[0m
+\x1b[1;38;2;138;173;244m│                    ZAIN UL ABIDEEN                       │\x1b[0m
+\x1b[1;38;2;138;173;244m│               FULL-STACK DEVELOPER                      │\x1b[0m
+\x1b[1;38;2;138;173;244m└─────────────────────────────────────────────────────────┘\x1b[0m
+
+  🚀 Passionate Full-Stack Developer specializing in the MERN stack
+  and Next.js, with expertise in creating dynamic, high-performance
+  web applications.
+
+  🎯 TECHNICAL EXPERTISE:
+     • MERN Stack (MongoDB, Express.js, React, Node.js)
+     • Next.js & Modern React Ecosystem
+     • RESTful API Design & Development
+     • Interactive Animations (GSAP, Three.js)
+     • Responsive UI/UX with Tailwind CSS
+     • Database Architecture & Optimization
+
+  💼 PROFESSIONAL HIGHLIGHTS:
+     • 1+ years of professional development experience
+     • Delivered 40% increase in user engagement
+     • Built applications for international clients
+     • Full-stack project lifecycle management
+
+  📍 Based in Pakistan | Open to Opportunities
+`;
+
+      case 'skills':
+        return `
+\x1b[1;38;2;138;173;244m┌─────────────────────────────────────────────────────┐\x1b[0m
+\x1b[1;38;2;138;173;244m│                 TECHNICAL SKILLS                    │\x1b[0m
+\x1b[1;38;2;138;173;244m└─────────────────────────────────────────────────────┘\x1b[0m
+
+  🎯 FRONTEND:
+  ▰▰▰▰▰▰▰▰▰▰ 95%  React.js / Next.js
+  ▰▰▰▰▰▰▰▰▰▱ 90%  JS / TS
+  ▰▰▰▰▰▰▰▰▰▰ 95%  Tailwind CSS
+  ▰▰▰▰▰▰▰▰▱▱ 85%  GSAP / Three.js
+
+  ⚙️ BACKEND:
+  ▰▰▰▰▰▰▰▰▰▱ 90%  Node.js / Express.js
+  ▰▰▰▰▰▰▰▰▱▱ 85%  MongoDB / Mongoose
+  ▰▰▰▰▰▰▰▰▰▱ 90%  RESTful APIs
+
+  🛠️ TOOLS:
+  ▰▰▰▰▰▰▰▰▰▰ 95%  Git / GitHub
+  ▰▰▰▰▰▰▰▰▰▱ 90%  Vercel / Netlify
+`;
+
+      case 'projects':
+        return `
+\x1b[1;38;2;138;173;244m┌─────────────────────────────────────────────────────┐\x1b[0m
+\x1b[1;38;2;138;173;244m│                     PROJECTS                        │\x1b[0m
+\x1b[1;38;2;138;173;244m└─────────────────────────────────────────────────────┘\x1b[0m
+
+  🖥️  \x1b[38;2;137;180;250m[1] TERMINAL PORTFOLIO\x1b[0m
+      Interactive Linux-terminal themed portfolio
+  💼 \x1b[38;2;137;180;250m[2] JOBSYNC - JOB PORTAL\x1b[0m
+      Full-stack job board with role-based auth
+  🎨 \x1b[38;2;137;180;250m[3] THIS IS MEGMA\x1b[0m
+      3D animated website (GSAP/Three.js)
+
+  💡 Type \x1b[38;2;249;226;175mproject [number]\x1b[0m for details.
+`;
+
+      case 'contact':
+        return `
+\x1b[1;38;2;138;173;244m┌─────────────────────────────────────────────────────┐\x1b[0m
+\x1b[1;38;2;138;173;244m│                     CONTACT                         │\x1b[0m
+\x1b[1;38;2;138;173;244m└─────────────────────────────────────────────────────┘\x1b[0m
+
+  📧  zaynobusiness@gmail.com
+  💼  linkedin.com/in/zayn-butt
+  🔗  github.com/hey-Zayn
+  📱  +92 300-3636-186
+`;
 
       case 'ls': {
         const targetPathStr = args[0] || '.';

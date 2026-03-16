@@ -9,35 +9,29 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import type { AppId } from "@/app/page";
 import { Input } from "@/components/ui/input";
 
-type FileExplorerProps = {
-    fileSystem: Directory;
-    currentPath: string;
-    onOpenFile: (appId: AppId, path: string) => void;
-    onCreateFile: (path: string) => void;
-    onCreateFolder: (path: string) => void;
-    onDeleteItem: (path: string) => void;
-    onRenameItem: (path: string, currentName: string) => void;
-    itemToRename: string | null;
-    renameValue: string;
-    setRenameValue: (value: string) => void;
-    onRenameSubmit: (e?: React.FormEvent) => void;
-    setItemToRename: (path: string | null) => void;
-};
+import { useFileSystemContext, useWindowManagerContext } from "@/context/DesktopContext";
 
 export function FileExplorer({ 
-    fileSystem, 
-    onOpenFile, 
     currentPath: initialPath, 
-    onCreateFile, 
-    onCreateFolder, 
-    onDeleteItem,
-    onRenameItem,
-    itemToRename,
-    renameValue,
-    setRenameValue,
-    onRenameSubmit,
-    setItemToRename
-}: FileExplorerProps) {
+}: { currentPath: string }) {
+    const { 
+        fileSystem, 
+        handleCreateItem,
+        handleDeleteItem,
+        handleRename,
+        handleRenameSubmit,
+        setItemToRename,
+        itemToRename,
+        renameValue,
+        setRenameValue
+    } = useFileSystemContext();
+
+    const { openWindow, bringToFront, windows } = useWindowManagerContext();
+
+    const onCreateFolder = (path: string) => handleCreateItem(path, 'folder');
+    const onCreateFileWrapper = (path: string) => handleCreateItem(path, 'file');
+    const onRenameItem = (path: string, name: string) => handleRename(path, name);
+    const onRenameSubmitWrapper = (e?: React.FormEvent) => handleRenameSubmit(e);
     const [currentPath, setCurrentPath] = useState(initialPath);
 
     const navigateTo = (path: string) => {
@@ -65,7 +59,7 @@ export function FileExplorer({
         if (item.type === 'directory') {
             navigateTo(newPath);
         } else {
-            onOpenFile('editor', newPath);
+            openWindow('editor', newPath);
         }
     };
 
@@ -82,7 +76,7 @@ export function FileExplorer({
                 <FolderPlus className="mr-2 h-4 w-4" />
                 New Folder
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => onCreateFile(currentPath)}>
+            <ContextMenuItem onClick={() => onCreateFileWrapper(currentPath)}>
                 <FilePlus className="mr-2 h-4 w-4" />
                 New Text File
             </ContextMenuItem>
@@ -95,7 +89,7 @@ export function FileExplorer({
                 <Pencil className="mr-2 h-4 w-4" />
                 Rename
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => onDeleteItem(itemPath)} className="text-destructive focus:text-destructive">
+            <ContextMenuItem onClick={() => handleDeleteItem()} className="text-destructive focus:text-destructive">
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete
             </ContextMenuItem>
@@ -141,15 +135,15 @@ export function FileExplorer({
                                                     )}
                                                 </div>
                                                 {isRenaming ? (
-                                                    <form onSubmit={onRenameSubmit}>
-                                                        <Input 
-                                                            type="text"
-                                                            value={renameValue}
-                                                            onChange={(e) => setRenameValue(e.target.value)}
-                                                            onBlur={() => onRenameSubmit()}
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Escape') setItemToRename(null);
-                                                            }}
+                                                                    <form onSubmit={onRenameSubmitWrapper}>
+                                                                        <Input 
+                                                                            type="text"
+                                                                            value={renameValue}
+                                                                            onChange={(e) => setRenameValue(e.target.value)}
+                                                                            onBlur={() => onRenameSubmitWrapper()}
+                                                                            onKeyDown={(e) => {
+                                                                                if (e.key === 'Escape') setItemToRename(null);
+                                                                            }}
                                                             className="text-xs h-6 px-1"
                                                             autoFocus
                                                         />
