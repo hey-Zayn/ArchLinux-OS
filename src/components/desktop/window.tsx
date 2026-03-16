@@ -3,6 +3,7 @@ import { motion, PanInfo, useDragControls } from 'framer-motion';
 import { X, Minus, Maximize2, Minimize2 } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 
 interface WindowProps {
   id: string;
@@ -205,7 +206,9 @@ export function Window({
 
         {/* Window content */}
         <div className="flex-grow overflow-auto">
-          {children}
+          <ErrorBoundary name={title}>
+            {children}
+          </ErrorBoundary>
         </div>
 
         {/* Resize handles (only when not maximized) */}

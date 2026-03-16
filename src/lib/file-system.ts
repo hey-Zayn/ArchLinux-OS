@@ -1,15 +1,26 @@
+import { z } from 'zod';
 
-export interface File {
-  type: 'file';
-  name: string;
-  content: string;
-}
+export const FileSchema = z.object({
+  type: z.literal('file'),
+  name: z.string(),
+  content: z.string(),
+});
 
-export interface Directory {
+export type File = z.infer<typeof FileSchema>;
+
+export type Directory = {
   type: 'directory';
   name: string;
   children: { [name: string]: File | Directory };
-}
+};
+
+export const DirectorySchema: z.ZodType<Directory> = z.lazy(() =>
+  z.object({
+    type: z.literal('directory'),
+    name: z.string(),
+    children: z.record(z.union([FileSchema, DirectorySchema])),
+  })
+);
 
 export const initialFileSystem: Directory = {
   type: 'directory',

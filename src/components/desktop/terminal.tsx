@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { useCommandHandler } from '@/hooks/use-command-handler';
 
 const Terminal = () => {
   const [input, setInput] = useState('');
@@ -79,234 +80,7 @@ useEffect(() => {
        ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝
   `;
 
-  const commands: Record<string, { description: string, action: (args?: string[]) => any }> = {
-    help: {
-      description: 'Show available commands',
-      action: () => [
-        { type: 'output', content: 'Available commands:', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  help      - Show this help message' },
-        { type: 'output', content: '  about     - Learn about me' },
-        { type: 'output', content: '  skills    - View my technical skills' },
-        { type: 'output', content: '  projects  - See my projects' },
-        { type: 'output', content: '  contact   - Get my contact information' },
-        { type: 'output', content: '  neofetch  - Display system information' },
-        { type: 'output', content: '  ls        - List directory contents' },
-        { type: 'output', content: '  cat       - Read file contents' },
-        { type: 'output', content: '  whoami    - Display current user' },
-        { type: 'output', content: '  date      - Show current date and time' },
-        { type: 'output', content: '  clear     - Clear the terminal' },
-        { type: 'output', content: '  banner    - Show welcome banner' },
-      ]
-    },
-    about: {
-      description: 'Display professional information about me',
-      action: () => [
-        { type: 'output', content: '┌─────────────────────────────────────────────────────────┐', class: 'terminal-bright' },
-        { type: 'output', content: '│                    ZAIN UL ABIDEEN                       │', class: 'terminal-bright' },
-        { type: 'output', content: '│               FULL-STACK DEVELOPER                      │', class: 'terminal-bright' },
-        { type: 'output', content: '└─────────────────────────────────────────────────────────┘', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🚀 Passionate Full-Stack Developer specializing in the MERN stack' },
-        { type: 'output', content: '  and Next.js, with expertise in creating dynamic, high-performance' },
-        { type: 'output', content: '  web applications.' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🎯 TECHNICAL EXPERTISE:' },
-        { type: 'output', content: '     • MERN Stack (MongoDB, Express.js, React, Node.js)' },
-        { type: 'output', content: '     • Next.js & Modern React Ecosystem' },
-        { type: 'output', content: '     • RESTful API Design & Development' },
-        { type: 'output', content: '     • Interactive Animations (GSAP, Three.js)' },
-        { type: 'output', content: '     • Responsive UI/UX with Tailwind CSS' },
-        { type: 'output', content: '     • Database Architecture & Optimization' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  💼 PROFESSIONAL HIGHLIGHTS:' },
-        { type: 'output', content: '     • 1+ years of professional development experience' },
-        { type: 'output', content: '     • Delivered 40% increase in user engagement' },
-        { type: 'output', content: '     • Built applications for international clients' },
-        { type: 'output', content: '     • Full-stack project lifecycle management' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🔄 Constantly evolving with emerging technologies and' },
-        { type: 'output', content: '  best practices in web development.' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  📍 Based in Pakistan | Open to Opportunities' },
-      ]
-    },
-    skills: {
-      description: 'Display my technical skills and proficiencies',
-      action: () => [
-        { type: 'output', content: '┌─────────────────────────────────────────────────────┐', class: 'terminal-bright' },
-        { type: 'output', content: '│                 TECHNICAL SKILLS                    │', class: 'terminal-bright' },
-        { type: 'output', content: '└─────────────────────────────────────────────────────┘', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🎯 FRONTEND DEVELOPMENT:' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▰ 95%  React.js / Next.js' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▱ 90%  JavaScript (ES6+) / TypeScript' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▰ 95%  HTML5 / CSS3 / Tailwind CSS' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 85%  GSAP / Three.js / Framer Motion' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 85%  Redux / Zustand State Management' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  ⚙️ BACKEND DEVELOPMENT:' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▱ 90%  Node.js / Express.js' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 85%  MongoDB / Mongoose ODM' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▱▱▱ 75%  MySQL / PostgreSQL' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▱ 90%  RESTful API Design' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 80%  JWT Authentication' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🛠️ TOOLS & PLATFORMS:' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▰ 95%  Git / GitHub' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▰▱ 90%  Vercel / Netlify' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 85%  VS Code / Linux Terminal' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▱▱▱ 70%  Docker / CI/CD' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 80%  Postman / API Testing' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🎨 DESIGN & CMS:' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 85%  Figma / UI Design' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▱▱▱ 75%  WordPress / Elementor' },
-        { type: 'output', content: '  ▰▰▰▰▰▰▰▰▱▱ 80%  Responsive Web Design' },
-      ]
-    },
-    projects: {
-      description: 'Explore my projects portfolio',
-      action: () => [
-        { type: 'output', content: '┌─────────────────────────────────────────────────────┐', class: 'terminal-bright' },
-        { type: 'output', content: '│                     PROJECTS                        │', class: 'terminal-bright' },
-        { type: 'output', content: '└─────────────────────────────────────────────────────┘', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🖥️  [1] TERMINAL PORTFOLIO', class: 'terminal-cyan' },
-        { type: 'output', content: '      Interactive Linux-terminal themed portfolio', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: React, TypeScript, Vite, CSS3', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🟢 Live', class: 'terminal-green' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  💼 [2] JOBSYNC - JOB PORTAL', class: 'terminal-cyan' },
-        { type: 'output', content: '      Full-stack job board with role-based authentication', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: MERN Stack, Redux, JWT, Shadcn/UI', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🟢 Live', class: 'terminal-green' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🎨 [3] THIS IS MEGMA', class: 'terminal-cyan' },
-        { type: 'output', content: '      3D animated website with scroll-triggered animations', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: GSAP, Three.js, JavaScript, HTML5/CSS3', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🟢 Live', class: 'terminal-green' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🤖 [4] CHATPANDA CLONE', class: 'terminal-cyan' },
-        { type: 'output', content: '      Animated AI chat interface with 3D elements', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: Next.js, GSAP, Three.js, Tailwind CSS', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🟢 Live', class: 'terminal-green' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🎓 [5] LMS PLATFORM', class: 'terminal-cyan' },
-        { type: 'output', content: '      Learning management system with video streaming', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: MERN Stack, Cloudinary, Redux, JWT', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🔵 Completed', class: 'terminal-blue' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  📊 [6] CUSTOM CMS PORTFOLIO', class: 'terminal-cyan' },
-        { type: 'output', content: '      Dynamic portfolio with admin content management', class: 'terminal-dim' },
-        { type: 'output', content: '      Tech: Next.js, MongoDB, Nodemailer, CRUD', class: 'terminal-dim' },
-        { type: 'output', content: '      Status: 🔵 Deployed', class: 'terminal-blue' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  💡 Type project [number] for detailed view', class: 'terminal-yellow' },
-        { type: 'output', content: '  💡 Example: project 2', class: 'terminal-yellow' },
-      ]
-    },
-
-    contact: {
-      description: 'Get in touch with me',
-      action: () => [
-        { type: 'output', content: '┌─────────────────────────────────────────────────────┐', class: 'terminal-bright' },
-        { type: 'output', content: '│                     CONTACT                         │', class: 'terminal-bright' },
-        { type: 'output', content: '└─────────────────────────────────────────────────────┘', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  📧  EMAIL', class: 'terminal-cyan' },
-        { type: 'output', content: '      zaynobusiness@gmail.com', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  💼  LINKEDIN', class: 'terminal-cyan' },
-        { type: 'output', content: '      linkedin.com/in/zayn-butt', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🔗  GITHUB', class: 'terminal-cyan' },
-        { type: 'output', content: '      github.com/hey-Zayn', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🌐  PORTFOLIO', class: 'terminal-cyan' },
-        { type: 'output', content: '      my-portfolio-zayn.vercel.app', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  📱  PHONE', class: 'terminal-cyan' },
-        { type: 'output', content: '      +92 300-3636-186', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  🗺️   LOCATION', class: 'terminal-cyan' },
-        { type: 'output', content: '      Pakistan', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  💬  Feel free to reach out for:' },
-        { type: 'output', content: '      • Job opportunities and collaborations', class: 'terminal-dim' },
-        { type: 'output', content: '      • Technical discussions and projects', class: 'terminal-dim' },
-        { type: 'output', content: '      • Open source contributions', class: 'terminal-dim' },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  ⚡  I typically respond within 24 hours', class: 'terminal-green' },
-      ]
-    },
-
-    neofetch: {
-      description: 'Display system information',
-      action: () => [
-        { type: 'ascii', content: neofetchArt },
-      ]
-    },
-    ls: {
-      description: 'List directory contents',
-      action: () => [
-        { type: 'output', content: 'drwxr-xr-x  2 guest guest  4096 Oct 17 2025  about/' },
-        { type: 'output', content: 'drwxr-xr-x  2 guest guest  4096 Oct 17 2025  projects/' },
-        { type: 'output', content: 'drwxr-xr-x  2 guest guest  4096 Oct 17 2025  skills/' },
-        { type: 'output', content: '-rw-r--r--  1 guest guest  1337 Oct 17 2025  contact.txt' },
-        { type: 'output', content: '-rw-r--r--  1 guest guest  2048 Oct 17 2025  resume.pdf' },
-        { type: 'output', content: '-rwxr-xr-x  1 guest guest   512 Oct 17 2025  run.sh' },
-      ]
-    },
-    cat: {
-      description: 'Read file contents',
-      action: (args) => {
-        if (!args || args.length === 0) {
-          return [{ type: 'error', content: 'cat: missing file operand' }];
-        }
-        if (args[0] === 'contact.txt') {
-          return [
-            { type: 'output', content: '# Contact Information' },
-            { type: 'output', content: '' },
-            { type: 'output', content: 'Email: zaynobusiness@gamil.com' },
-            { type: 'output', content: 'GitHub: github.com/hey-Zayn' },
-          ];
-        }
-        return [{ type: 'error', content: `cat: ${args[0]}: No such file or directory` }];
-      }
-    },
-    whoami: {
-      description: 'Current user',
-      action: () => [
-        { type: 'output', content: 'guest@portfolio.dev' },
-      ]
-    },
-    date: {
-      description: 'Show current date',
-      action: () => [
-        { type: 'output', content: new Date().toString() },
-      ]
-    },
-    banner: {
-      description: 'Show welcome banner',
-      action: () => [
-        { type: 'ascii', content: ASCII_ART },
-        { type: 'output', content: '' },
-        { type: 'output', content: '  Welcome to my terminal portfolio! Type "help" for commands.', class: 'terminal-bright' },
-        { type: 'output', content: '' },
-      ]
-    },
-    clear: {
-      description: 'Clear terminal',
-      action: () => 'clear'
-    }
-  };
+  const { execute } = useCommandHandler();
 
   useEffect(() => {
     // Boot sequence
@@ -364,12 +138,10 @@ useEffect(() => {
 
   const executeCommand = (cmd: string) => {
     const trimmedCmd = cmd.trim();
+    if (!trimmedCmd) return;
 
     const newHistory = [...history, { type: 'command', content: cmd }];
-
-    if (trimmedCmd) {
-        setCommandHistory(prev => [trimmedCmd, ...prev]);
-    }
+    setCommandHistory(prev => [trimmedCmd, ...prev]);
     setHistoryIndex(-1);
 
     if (trimmedCmd === 'clear') {
@@ -377,15 +149,8 @@ useEffect(() => {
       return;
     }
 
-    const [command, ...args] = trimmedCmd.toLowerCase().split(' ');
-    
-    if (commands[command]) {
-      const result = commands[command].action(args);
-      newHistory.push(...result);
-    } else if(trimmedCmd) {
-      newHistory.push({ type: 'error', content: `bash: ${command}: command not found` });
-      newHistory.push({ type: 'output', content: 'Type "help" for available commands.' });
-    }
+    const output = execute(trimmedCmd);
+    newHistory.push({ type: 'output', content: output });
     setHistory(newHistory);
   };
 
@@ -412,7 +177,7 @@ useEffect(() => {
       }
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      const matchingCommands = Object.keys(commands).filter(cmd =>
+      const matchingCommands = ['help', 'about', 'skills', 'projects', 'contact', 'ls', 'cat', 'whoami', 'date', 'clear', 'neofetch'].filter(cmd =>
         cmd.startsWith(input.toLowerCase())
       );
       if (matchingCommands.length === 1) {

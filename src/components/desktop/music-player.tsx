@@ -5,20 +5,17 @@ import { Play, Pause, Rewind, FastForward, ListMusic, Volume2 } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Card, CardContent } from '@/components/ui/card';
-import { getPath, type Directory, type File } from '@/lib/file-system';
+import { useDesktop } from '@/context/DesktopContext';
+import { getPath, type File } from '@/lib/file-system';
 import { cn } from '@/lib/utils';
-
-type MusicPlayerProps = {
-  fileSystem: Directory;
-  onOpenFile: (path: string) => void;
-};
 
 type Song = {
   name: string;
   url: string;
 };
 
-export function MusicPlayer({ fileSystem }: MusicPlayerProps) {
+export function MusicPlayer() {
+  const { fileSystem } = useDesktop();
   const [playlist, setPlaylist] = useState<Song[]>([]);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);

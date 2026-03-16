@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useDesktop } from "@/context/DesktopContext";
+import { Trash2, AlertTriangle } from "lucide-react";
 
 const defaultTheme = {
   background: "0 0% 16%",
@@ -56,12 +58,14 @@ export function Settings() {
     applyTheme(defaultTheme);
   };
 
+  const { resetFileSystem } = useDesktop();
+
   if (!isMounted) {
     return null; // Avoid rendering until localStorage is read
   }
 
   return (
-    <div className="h-full w-full bg-card/50 p-4 overflow-y-auto">
+    <div className="h-full w-full bg-card/50 p-4 overflow-y-auto space-y-4">
       <Card className="bg-transparent border-none shadow-none">
         <CardHeader>
           <CardTitle>Theme Customization</CardTitle>
@@ -99,8 +103,36 @@ export function Settings() {
           </div>
           <div className="flex gap-2 pt-4">
             <Button onClick={saveTheme}>Apply & Save</Button>
-            <Button variant="ghost" onClick={resetTheme}>Reset to Default</Button>
+            <Button variant="ghost" onClick={resetTheme}>Reset Theme</Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="bg-red-500/5 border-red-500/20 shadow-none">
+        <CardHeader>
+          <CardTitle className="text-red-400 flex items-center gap-2 text-lg">
+            <AlertTriangle className="h-5 w-5" />
+            Danger Zone
+          </CardTitle>
+          <CardDescription className="text-red-400/70">
+            Actions here are permanent and cannot be undone.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col gap-2">
+            <h4 className="text-sm font-medium text-white/90">Reset System Data</h4>
+            <p className="text-xs text-white/60">
+              Clear your custom files, folders, and settings to return to a fresh installation state.
+            </p>
+          </div>
+          <Button 
+            variant="destructive" 
+            className="w-full bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-100"
+            onClick={resetFileSystem}
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Reset All System Data
+          </Button>
         </CardContent>
       </Card>
     </div>

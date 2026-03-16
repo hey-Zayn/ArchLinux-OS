@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { 
   Wifi, 
   Volume2, 
@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { useWindowManagerContext } from '@/context/DesktopContext';
 
 interface SystemStatus {
   cpu: number;
@@ -82,14 +83,14 @@ const NOTIFICATIONS: Notification[] = [
   { id: '2', title: 'Backup Complete', message: 'System backup successful', time: '1h', read: true },
 ];
 
-export function TopBar({ 
+export const TopBar = React.memo(({ 
   appTitle = "arch", 
   onLock, 
   className, 
   currentWorkspace = 1,
   onWorkspaceChange,
   onOpenApp 
-}: TopBarProps) {
+}: TopBarProps) => {
   const [time, setTime] = useState('');
   const [date, setDate] = useState(new Date());
   const [isPowerMenuOpen, setIsPowerMenuOpen] = useState(false);
@@ -481,7 +482,7 @@ export function TopBar({
               <Calendar
                 mode="single"
                 selected={date}
-                onSelect={setDate}
+                onSelect={setDate as any}
                 className="rounded border-none bg-transparent p-3"
               />
             </PopoverContent>
@@ -579,4 +580,4 @@ export function TopBar({
       />
     </>
   );
-}
+});

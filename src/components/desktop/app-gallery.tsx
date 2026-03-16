@@ -1,29 +1,23 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { App, AppId } from "@/app/page";
+import { useWindowManagerContext } from "@/context/DesktopContext";
+import type { AppId, App } from "@/hooks/use-window-manager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, X, Grid3X3, List, Clock, Filter } from "lucide-react";
 import { useState, useMemo } from "react";
 
-type AppGalleryProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  apps: App[];
-  openWindow: (appId: AppId) => void;
-  recentApps?: AppId[];
-};
-
 type ViewMode = "grid" | "list";
 
-export function AppGallery({ isOpen, onClose, apps, openWindow, recentApps = [] }: AppGalleryProps) {
+export function AppGallery({ recentApps = [] }: { recentApps?: AppId[] }) {
+  const { isGalleryOpen: isOpen, toggleGallery: onClose, apps, openWindow } = useWindowManagerContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const categories = useMemo(() => {
-    const allCategories = apps.map(app => app.category).filter(Boolean);
+    const allCategories = apps.map((app: App) => app.category).filter(Boolean);
     return ["all", ...Array.from(new Set(allCategories))] as string[];
   }, [apps]);
 
@@ -31,21 +25,21 @@ export function AppGallery({ isOpen, onClose, apps, openWindow, recentApps = [] 
     let filtered = apps;
 
     if (searchQuery) {
-      filtered = filtered.filter(app => 
+      filtered = filtered.filter((app: App) => 
         app.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         app.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
     if (selectedCategory !== "all") {
-      filtered = filtered.filter(app => app.category === selectedCategory);
+      filtered = filtered.filter((app: App) => app.category === selectedCategory);
     }
 
     return filtered;
   }, [apps, searchQuery, selectedCategory]);
 
   const recentAppsList = useMemo(() => {
-    return apps.filter(app => recentApps.includes(app.id));
+    return apps.filter((app: App) => recentApps.includes(app.id));
   }, [apps, recentApps]);
 
   const handleAppClick = (appId: AppId) => {
@@ -251,7 +245,7 @@ export function AppGallery({ isOpen, onClose, apps, openWindow, recentApps = [] 
               ) : (
                 // List View
                 <motion.div layout className="space-y-2">
-                  {filteredApps.map((app) => {
+                  {filteredApps.map((app: App) => {
                     const Icon = app.icon;
                     return (
                       <motion.div
